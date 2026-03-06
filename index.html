@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AQI Forecasting - Corporate UI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1b2838, #3b5998);
+            overflow-x: hidden;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Floating clouds */
+        .cloud {
+            position: absolute;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            filter: blur(6px);
+        }
+        .cloud1 { width: 100px; height: 60px; top: 30px; left: -150px; animation: float 80s linear infinite; }
+        .cloud2 { width: 150px; height: 80px; top: 140px; left: -250px; animation: float 100s linear infinite; }
+
+        @keyframes float {
+            from { transform: translateX(0); }
+            to { transform: translateX(120vw); }
+        }
+
+        /* SOFT WHITE CONTAINER */
+        .container {
+            position: relative;
+            max-width: 450px;
+            width: 95%;
+            margin: 30px auto 10px auto;
+            padding: 28px;
+            background: rgba(255, 255, 255, 0.96); /* 96% white */
+            border-radius: 18px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 
+                0 20px 45px rgba(0,0,0,0.25),
+                0 4px 10px rgba(0,0,0,0.08);
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.8s ease;
+            color: #1f2937;
+            box-sizing: border-box;
+        }
+
+        .container.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1E3A8A;
+        }
+
+        .header h4 {
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 12px;
+            display: block;
+            color: #374151;
+        }
+
+        /* Equal Inputs */
+        select, input {
+            width: 100%;
+            height: 42px;
+            padding: 0 14px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+            box-sizing: border-box;
+            background: #ffffff;
+            color: #111827;
+        }
+
+        select:focus, input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 6px rgba(37,99,235,0.2);
+        }
+
+        button {
+            width: 100%;
+            height: 44px;
+            border-radius: 8px;
+            border: none;
+            background: #2563eb;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 18px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #1e40af;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Result Card */
+        .result-card {
+            margin-top: 22px;
+            padding: 18px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border-left: 6px solid #10b981;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .result-header {
+            text-align: center;
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 700;
+            color: #1E3A8A;
+            margin: 6px 0;
+        }
+
+        .result-status {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .footer {
+            text-align: center;
+            color: #d1d5db;
+            font-size: 11px;
+            margin: 5px 0 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+
+<div class="container" id="formContainer">
+
+    <div class="header">
+        <h2><i class="fa-solid fa-wind"></i> Air Quality Prediction</h2>
+        <h4>Machine Learning Based AQI Forecasting</h4>
+    </div>
+
+    <form action="/predict" method="post">
+
+        <label><i class="fa-solid fa-location-dot"></i> State</label>
+        <select id="state" name="state" required>
+            <option value="">Select State</option>
+            {% for s in states %}
+            <option value="{{s}}">{{s}}</option>
+            {% endfor %}
+        </select>
+
+        <label><i class="fa-solid fa-map"></i> Area</label>
+        <select id="area" name="area" required>
+            <option value="">Select Area</option>
+        </select>
+
+        <label><i class="fa-solid fa-smog"></i> Pollutant</label>
+        <select name="pollutant" required>
+            <option value="">Select Pollutant</option>
+            {% for p in pollutants %}
+            <option value="{{p}}">{{p}}</option>
+            {% endfor %}
+        </select>
+
+        <label><i class="fa-solid fa-calendar"></i> Date</label>
+        <input type="date" name="date" required>
+
+        <button type="submit">
+            <i class="fa-solid fa-chart-line"></i> Predict AQI
+        </button>
+    </form>
+
+    {% if prediction_text %}
+    <div class="result-card" id="resultCard">
+        <div class="result-header">
+            <i class="fa-solid fa-chart-column"></i> Predicted AQI
+        </div>
+        <div class="result-value">{{ prediction_text }}</div>
+        <div class="result-status">
+            <i class="fa-solid fa-circle-info"></i> {{ status_text }}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<div class="footer">
+    &copy; 2026 AQI Forecasting Co. All rights reserved.
+</div>
+
+<script>
+    window.addEventListener('load', () => {
+        document.getElementById('formContainer').classList.add('show');
+    });
+
+    const stateAreaMap = {{ state_area_map | tojson }};
+    const stateDropdown = document.getElementById("state");
+    const areaDropdown = document.getElementById("area");
+
+    stateDropdown.addEventListener("change", function () {
+        const selectedState = this.value;
+        areaDropdown.innerHTML = '<option value="">Select Area</option>';
+
+        if (selectedState && stateAreaMap[selectedState]) {
+            stateAreaMap[selectedState].forEach(function (area) {
+                const option = document.createElement("option");
+                option.value = area;
+                option.textContent = area;
+                areaDropdown.appendChild(option);
+            });
+        }
+    });
+
+    const statusText = "{{ status_text }}";
+    const resultCard = document.getElementById("resultCard");
+
+    if (resultCard && statusText) {
+        if (statusText.includes("Good"))
+            resultCard.style.borderLeftColor = "#22c55e";
+        else if (statusText.includes("Moderate"))
+            resultCard.style.borderLeftColor = "#facc15";
+        else if (statusText.includes("Unhealthy"))
+            resultCard.style.borderLeftColor = "#ef4444";
+        else
+            resultCard.style.borderLeftColor = "#9ca3af";
+    }
+</script>
+
+</body>
+</html>
